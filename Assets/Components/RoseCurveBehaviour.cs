@@ -72,12 +72,14 @@ public class RoseCurveBehaviour : MonoBehaviour
             int numerator = now.Hour + now.Minute + 1;
             int denominator = now.Hour + 1;
             float secondsAsFloat = now.Ticks % TimeSpan.TicksPerMinute / (float)TimeSpan.TicksPerSecond;
-            float timeOrigin = Time.time - Time.timeScale * secondsAsFloat;
             material.SetInteger(roseNumeratorId, numerator);
             material.SetInteger(roseDenominatorId, denominator);
-            material.SetFloat(timeOriginId, timeOrigin);
-            yield return new WaitForSecondsRealtime(58F - secondsAsFloat);
-            while (ticksInMinutes == DateTime.UtcNow.Ticks / TimeSpan.TicksPerMinute) {
+            material.SetFloat(timeOriginId, Time.time - Time.timeScale * secondsAsFloat);
+            for (var momentAgo = now; ticksInMinutes == now.Ticks / TimeSpan.TicksPerMinute; momentAgo = now, now = DateTime.UtcNow) {
+                if (now.Ticks - momentAgo.Ticks >= TimeSpan.TicksPerSecond / 18) {
+                    secondsAsFloat = now.Ticks % TimeSpan.TicksPerMinute / (float)TimeSpan.TicksPerSecond;
+                    material.SetFloat(timeOriginId, Time.time - Time.timeScale * secondsAsFloat);
+                }
                 yield return null;
             }
         }
