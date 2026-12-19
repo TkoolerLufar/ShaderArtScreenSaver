@@ -8,7 +8,8 @@ import com.unity3d.player.IUnityPlayerLifecycleEvents
 import com.unity3d.player.UnityPlayerForActivityOrService
 
 /**
- * A service to provide the made with Unity as a screen saver (also known as a Daydream).
+ * A service to provide the made with Unity as
+ * a screen saver (also known as a Daydream).
  */
 open class UnityPlayerDreamService : DreamService(), KeyEvent.Callback,
     IUnityPlayerLifecycleEvents {
@@ -24,13 +25,10 @@ open class UnityPlayerDreamService : DreamService(), KeyEvent.Callback,
     /**
      * My UnityPlayer instance.
      */
-    var unityPlayerConnection: UnityPlayerForActivityOrService
-        get() {
-            @Suppress("DEPRECATION")
-            return this.mUnityPlayer!!
-        }
+    @Suppress("DEPRECATION")
+    var unityPlayerConnection: UnityPlayerForActivityOrService?
+        get() = this.mUnityPlayer
         private set(that) {
-            @Suppress("DEPRECATION")
             this.mUnityPlayer = that
         }
 
@@ -44,9 +42,8 @@ open class UnityPlayerDreamService : DreamService(), KeyEvent.Callback,
      * @param cmdLine the current command line arguments, may be null
      * @return the modified command line string or null
      */
-    protected open fun updateUnityCommandLineArguments(cmdLine: String): String {
-        return cmdLine
-    }
+    protected open fun updateUnityCommandLineArguments(cmdLine: String): String =
+        cmdLine
 
     /**
      * Set up the screen saver.
@@ -78,16 +75,17 @@ open class UnityPlayerDreamService : DreamService(), KeyEvent.Callback,
 
         // Unity プレイヤーの起動
         // Start up UnityPlayer
-        this.unityPlayerConnection = UnityPlayerForActivityOrService(this, this)
-            .also { unityPlayer ->
-                // コマンドライン引数を渡す
-                // Give this the command line args
-                unityPlayer.newIntent(Intent(Intent.ACTION_DEFAULT).apply {
-                    putExtra("unity", cmdLine)
-                })
-                this.setContentView(unityPlayer.frameLayout)
-                unityPlayer.frameLayout.requestFocus()
-            }
+        this.unityPlayerConnection =
+            UnityPlayerForActivityOrService(this, this)
+                .also { unityPlayer ->
+                    // コマンドライン引数を渡す
+                    // Give this the command line args
+                    unityPlayer.newIntent(Intent(Intent.ACTION_DEFAULT).apply {
+                        putExtra("unity", cmdLine)
+                    })
+                    this.setContentView(unityPlayer.frameLayout)
+                    unityPlayer.frameLayout.requestFocus()
+                }
     }
 
     /**
@@ -95,14 +93,14 @@ open class UnityPlayerDreamService : DreamService(), KeyEvent.Callback,
      */
     override fun onDreamingStarted() {
         super.onDreamingStarted()
-        this.unityPlayerConnection.onResume()
+        this.unityPlayerConnection?.onResume()
     }
 
     /**
      * Stop animating the screen saver.
      */
     override fun onDreamingStopped() {
-        this.unityPlayerConnection.onPause()
+        this.unityPlayerConnection?.onPause()
         super.onDreamingStopped()
     }
 
@@ -110,7 +108,7 @@ open class UnityPlayerDreamService : DreamService(), KeyEvent.Callback,
      * Tear down the screen saver.
      */
     override fun onDetachedFromWindow() {
-        this.unityPlayerConnection.destroy()
+        this.unityPlayerConnection?.destroy()
         // Detach me UnityPlayerDream
         UnityPlayerDream.currentService = null
 
@@ -119,22 +117,27 @@ open class UnityPlayerDreamService : DreamService(), KeyEvent.Callback,
 
     override fun onLowMemory() {
         super.onLowMemory()
-        this.unityPlayerConnection.onTrimMemory(UnityPlayerForActivityOrService.MemoryUsage.Critical)
+        this.unityPlayerConnection?.onTrimMemory(
+            UnityPlayerForActivityOrService.MemoryUsage.Critical
+        )
     }
 
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        this.unityPlayerConnection.onTrimMemory(when (level) {
-            TRIM_MEMORY_RUNNING_MODERATE -> UnityPlayerForActivityOrService.MemoryUsage.Medium
-            TRIM_MEMORY_RUNNING_LOW -> UnityPlayerForActivityOrService.MemoryUsage.High
-            TRIM_MEMORY_RUNNING_CRITICAL -> UnityPlayerForActivityOrService.MemoryUsage.Critical
-            else -> return
-        })
+        @Suppress("DEPRECATION")
+        this.unityPlayerConnection?.onTrimMemory(
+            when (level) {
+                TRIM_MEMORY_RUNNING_MODERATE -> UnityPlayerForActivityOrService.MemoryUsage.Medium
+                TRIM_MEMORY_RUNNING_LOW -> UnityPlayerForActivityOrService.MemoryUsage.High
+                TRIM_MEMORY_RUNNING_CRITICAL -> UnityPlayerForActivityOrService.MemoryUsage.Critical
+                else -> return
+            }
+        )
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        this.unityPlayerConnection.configurationChanged(newConfig)
+        this.unityPlayerConnection?.configurationChanged(newConfig)
     }
 
     /**
@@ -144,40 +147,39 @@ open class UnityPlayerDreamService : DreamService(), KeyEvent.Callback,
      */
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        this.unityPlayerConnection.windowFocusChanged(hasFocus)
+        this.unityPlayerConnection?.windowFocusChanged(hasFocus)
     }
 
     // For some reason the multiple keyevent type is not supported by the ndk.
     // Force event injection by overriding dispatchKeyEvent().
     override fun dispatchKeyEvent(event: KeyEvent?): Boolean {
         @Suppress("DEPRECATION")
-        return if (event!!.action == KeyEvent.ACTION_MULTIPLE) {
-            this.unityPlayerConnection.injectEvent(event)
+        return if (event?.action == KeyEvent.ACTION_MULTIPLE) {
+            this.unityPlayerConnection?.injectEvent(event)
         } else {
-            super.dispatchKeyEvent(event)
-        }
+            null
+        } ?: super.dispatchKeyEvent(event)
     }
 
     // Pass any events not handled by (unfocused) views straight to UnityPlayer
-    override fun onKeyUp(keyCode: Int, event: KeyEvent?): Boolean {
-        return this.unityPlayerConnection.frameLayout.onKeyUp(keyCode, event)
-    }
+    override fun onKeyUp(keyCode: Int, event: KeyEvent?): Boolean =
+        this.unityPlayerConnection?.frameLayout?.onKeyUp(keyCode, event)
+            ?: false
 
-    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
-        return this.unityPlayerConnection.frameLayout.onKeyDown(keyCode, event)
-    }
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean =
+        this.unityPlayerConnection?.frameLayout?.onKeyDown(keyCode, event)
+            ?: false
 
-    override fun onKeyLongPress(keyCode: Int, event: KeyEvent?): Boolean {
-        return this.unityPlayerConnection.frameLayout.onKeyLongPress(keyCode, event)
-    }
+    override fun onKeyLongPress(keyCode: Int, event: KeyEvent?): Boolean =
+        this.unityPlayerConnection?.frameLayout?.onKeyLongPress(keyCode, event)
+            ?: false
 
     /**
      * For some reason the multiple keyevent type is not supported by the ndk.
      * Force event injection by overriding dispatchKeyEvent().
      */
-    override fun onKeyMultiple(p0: Int, p1: Int, event: KeyEvent?): Boolean {
-        return this.unityPlayerConnection.injectEvent(event)
-    }
+    override fun onKeyMultiple(p0: Int, p1: Int, event: KeyEvent?): Boolean =
+        this.unityPlayerConnection?.injectEvent(event) ?: false
 
     /**
      * When Unity player unloaded finish the screensaver.
