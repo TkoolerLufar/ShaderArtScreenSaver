@@ -143,7 +143,7 @@ public class ScreenSaverController : MonoBehaviour
             currentActivity.Call<bool>("moveTaskToBack", true);
             return;
         }
-        throw new SystemException("Failed to exit the screen saver.");
+        Debug.LogError("Failed to exit the screen saver.");
 #else
         Application.Quit();
 #endif
