@@ -75,6 +75,7 @@ public class RoseCurveBehaviour : MonoBehaviour
             material.SetInteger(roseNumeratorId, numerator);
             material.SetInteger(roseDenominatorId, denominator);
             material.SetFloat(timeOriginId, Time.time - Time.timeScale * secondsAsFloat);
+            yield return null;
             for (var momentAgo = now; ticksInMinutes == now.Ticks / TimeSpan.TicksPerMinute; momentAgo = now, now = DateTime.UtcNow) {
                 if (now.Ticks - momentAgo.Ticks >= TimeSpan.TicksPerSecond / 18) {
                     secondsAsFloat = now.Ticks % TimeSpan.TicksPerMinute / (float)TimeSpan.TicksPerSecond;
