@@ -6,7 +6,7 @@ public class CameraDuplicator : MonoBehaviour
     /// <summary>
     /// The controller for this screen saver.
     /// </summary>
-    public ScreenSaverController ScreenSaverController;
+    public Lufar.ScreenSaver.ScreenSaverController ScreenSaverController;
 
     /// <summary>
     /// A canvas for this camera.
