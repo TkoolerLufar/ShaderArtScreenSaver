@@ -1,15 +1,35 @@
 using Microsoft.Win32;
-using System.IO;
 using System.Diagnostics;
 using System.Reflection;
-using System.Runtime.InteropServices;
 using System.Globalization;
 using System.ComponentModel;
 
 namespace UnityScreenSaverLauncher
 {
+    /// <summary>
+    /// How this screen saver application works.
+    /// </summary>
+    enum LaunchMode : int
+    {
+        /// <summary>
+        /// Normal startup. Input anything to exit.
+        /// </summary>
+        Show,
+        /// <summary>
+        /// Preview on screen saver properties (for Windows).
+        /// Run permanently. Always only one screen is available.
+        /// </summary>
+        Preview,
+        /// <summary>
+        /// Settings mode. Show a customization UI.
+        /// </summary>
+        Settings,
+    }
+
     internal static class Program
     {
+        const string PlayerPrefsNamespace = "jp.tkoolerlufar.madewithunity.screensaver";
+
         /// <summary>
         ///  The main entry point for the application.
         /// </summary>
@@ -48,7 +68,7 @@ namespace UnityScreenSaverLauncher
                     return 1;
                 }
 
-                SetPreviewModeToPlayerPrefs(true);
+                SetLaunchModeToPlayerPrefs(LaunchMode.Preview);
 
                 return RunAsChildProcess([
                     "-parentHWND",
@@ -59,13 +79,13 @@ namespace UnityScreenSaverLauncher
             // Start screen saver
             if (firstArg == "/S")
             {
-                SetPreviewModeToPlayerPrefs(false);
+                SetLaunchModeToPlayerPrefs(LaunchMode.Show);
                 string[] unityArgs = [
                     "-screen-fullscreen",
                     "1",
                     "-window-mode",
                     "borderless"
-                    ];
+                ];
                 if (Screen.PrimaryScreen is Screen primaryScreen)
                 {
                     unityArgs = [
@@ -74,7 +94,7 @@ namespace UnityScreenSaverLauncher
                         primaryScreen.Bounds.Width.ToString(CultureInfo.InvariantCulture),
                         "-screen-height",
                         primaryScreen.Bounds.Height.ToString(CultureInfo.InvariantCulture)
-                        ];
+                    ];
                 }
                 return RunAsChildProcess(unityArgs, nint.Zero);
             }
@@ -89,16 +109,24 @@ namespace UnityScreenSaverLauncher
         /// <returns></returns>
         static int ShowConfig(nint hWnd)
         {
-            MessageBox.Show(NativeWindow.FromHandle(hWnd),
-                "This screen saver has no options that you can set.", "Unity Screen Saver");
-            return 0;
+            //MessageBox.Show(NativeWindow.FromHandle(hWnd),
+            //    "This screen saver has no options that you can set.", "Unity Screen Saver");
+            SetLaunchModeToPlayerPrefs(LaunchMode.Settings);
+            return RunAsChildProcess([
+                "-screen-fullscreen",
+                "0",
+                "-screen-width",
+                "600",
+                "-screen-height",
+                "400",
+            ], hWnd);
         }
 
         /// <summary>
-        /// Set whether this is preview or not.
+        /// Set the launch mode to PlayerPrefs. It can be read from the Unity engine.
         /// </summary>
-        /// <param name="isPreview">true when this is preview</param>
-        static void SetPreviewModeToPlayerPrefs(bool isPreview)
+        /// <param name="launchMode">The launch mode for the screen saver</param>
+        static void SetLaunchModeToPlayerPrefs(LaunchMode launchMode)
         {
             var assembly = Assembly.GetExecutingAssembly();
             string productName = assembly.GetCustomAttribute<AssemblyProductAttribute>()!.Product;
@@ -109,7 +137,7 @@ namespace UnityScreenSaverLauncher
             using var playerPrefs =
                 Registry.CurrentUser.OpenSubKey(regKey, true) ??
                 Registry.CurrentUser.CreateSubKey(regKey, true);
-            playerPrefs.SetValue("isPreview", isPreview ? 1 : 0, RegistryValueKind.DWord);
+            playerPrefs.SetValue($"{PlayerPrefsNamespace}.LaunchMode", (int)launchMode, RegistryValueKind.DWord);
         }
 
         /// <summary>
