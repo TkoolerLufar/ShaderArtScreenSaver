@@ -6,7 +6,7 @@ public class CameraDuplicator : MonoBehaviour
     /// <summary>
     /// The controller for this screen saver.
     /// </summary>
-    public ScreenSaverController ScreenSaverController;
+    public Lufar.ScreenSaver.ScreenSaverController ScreenSaverController;
 
     /// <summary>
     /// A canvas for this camera.
@@ -19,7 +19,7 @@ public class CameraDuplicator : MonoBehaviour
 #if UNITY_EDITOR
             true
 #elif UNITY_STANDALONE_WIN
-            !ScreenSaverController.IsPreview
+            ScreenSaverController.LaunchMode == Lufar.ScreenSaver.LaunchMode.Preview
 #elif UNITY_STANDALONE
             true
 #else

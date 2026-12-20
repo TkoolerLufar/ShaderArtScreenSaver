@@ -5,6 +5,8 @@ public class ShaderCanvasBehaviour : MonoBehaviour
 {
     public Camera Camera;
     public Image Canvas;
+    public Shader Shader;
+    public float LightPower;
 
     private int aspectRatioId;
     private int lowColorId;
@@ -13,6 +15,8 @@ public class ShaderCanvasBehaviour : MonoBehaviour
 
     private void Start()
     {
+        Canvas.material.shader = Shader;
+        Canvas.material.SetFloat(Shader.PropertyToID("_lightPower"), LightPower);
         aspectRatioId = Shader.PropertyToID("_aspectRatio");
         lowColorId = Shader.PropertyToID("_lowColor");
         midColorId = Shader.PropertyToID("_midColor");

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
+        <!-- A service to run this game as a screen saver -->
         <service
             android:name="jp.tkoolerlufar.madewithunity.screensaver.UnityPlayerDreamService"
             android:exported="true"
@@ -11,6 +12,20 @@
                 <action android:name="android.service.dreams.DreamService" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
+            <meta-data
+                  android:name="android.service.dream"
+                  android:resource="@xml/dream_info" />
         </service>
+        <!-- An activity to customize this screen saver -->
+        <activity android:name="jp.tkoolerlufar.madewithunity.screensaver.UnityPlayerDreamSettingsActivity"
+                  android:exported="true"
+                  android:process=":settings"
+                  android:theme="@style/UnityThemeSelector">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="unityplayer.UnityActivity" android:value="true" />
+        </activity>
     </application>
 </manifest>
