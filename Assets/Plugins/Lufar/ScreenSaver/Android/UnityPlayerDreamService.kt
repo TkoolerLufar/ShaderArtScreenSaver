@@ -69,6 +69,19 @@ open class UnityPlayerDreamService : DreamService(), KeyEvent.Callback,
         // such as Touch To Quit by Unity managed code
         this.isInteractive = true
 
+        // 起動モードを通常表示に設定する
+        // Set the launch mode to Show
+        getSharedPreferences(
+            "${applicationContext.packageName}.v2.playerprefs",
+            MODE_PRIVATE
+        )?.edit()?.apply {
+            putInt(
+                "${UnityPlayerDream.PLAYER_PREFS_PREFIX}.LaunchMode",
+                UnityPlayerDream.LaunchMode.Show.intValue
+            )
+            commit()
+        }
+
         // コマンドライン引数を整える
         // Format a command line args
         val cmdLine = this.updateUnityCommandLineArguments("")
