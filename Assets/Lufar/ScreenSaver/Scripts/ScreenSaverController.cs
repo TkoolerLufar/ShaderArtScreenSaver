@@ -147,7 +147,7 @@ namespace Lufar.ScreenSaver
                 currentActivity.Call<bool>("moveTaskToBack", true);
                 return;
             }
-            Debug.LogError("Failed to exit the screen saver.");
+            Application.Quit();
 #else
             Application.Quit();
 #endif
