@@ -112,7 +112,7 @@ namespace Lufar.ScreenSaver
         /// Try to quit this screen saver.
         /// This function does nothing after once success.
         /// </summary>
-        void Quit()
+        public void Quit()
         {
             if (this.isQuitting)
             {
