@@ -1,3 +1,4 @@
+using Lufar.ScreenSaver;
 using TMPro;
 using UnityEngine;
 
@@ -25,7 +26,7 @@ public class ServiceGetterScript : MonoBehaviour
             TextMesh.text = "Android Screen Saver Failed";
         }
 #elif UNITY_STANDALONE_WIN
-        if (PlayerPrefs.GetInt("isPreview") != 0)
+        if (PlayerPrefs.GetInt($"{ScreenSaverController.PackageId}.LaunchMode", (int)LaunchMode.Show) == (int)LaunchMode.Preview)
         {
             TextMesh.text = "Preview";
         }

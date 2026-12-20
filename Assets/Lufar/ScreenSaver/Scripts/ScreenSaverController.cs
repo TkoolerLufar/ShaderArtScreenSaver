@@ -14,7 +14,7 @@ namespace Lufar.ScreenSaver
         /// <summary>
         /// The package ID of this screen saver.
         /// </summary>
-        const string PackageId = "jp.tkoolerlufar.madewithunity.screensaver";
+        public const string PackageId = "jp.tkoolerlufar.madewithunity.screensaver";
 
         /// <summary>
         /// prevMousePosition is initialized as this invalid position.
@@ -39,8 +39,8 @@ namespace Lufar.ScreenSaver
 
         private void Awake()
         {
-#if UNITY_STANDALONE && !UNITY_EDITOR
-            this.LaunchMode = (LaunchMode)PlayerPrefs.GetInt($"${PackageId}.LaunchMode");
+#if !UNITY_EDITOR
+            this.LaunchMode = (LaunchMode)PlayerPrefs.GetInt($"{PackageId}.LaunchMode", (int)LaunchMode.Show);
 #else
             this.LaunchMode = LaunchMode.Show;
 #endif
@@ -134,7 +134,7 @@ namespace Lufar.ScreenSaver
             // Only log and do nothing else in editor
             Debug.Log("Quit!");
 #elif UNITY_ANDROID
-            using var UnityPlayerDream = new AndroidJavaClass("jp.tkoolerlufar.madewithunity.screensaver.UnityPlayerDream");
+            using var UnityPlayerDream = new AndroidJavaClass($"{PackageId}.UnityPlayerDream");
             using var UnityPlayerDreamCompanion = UnityPlayerDream.GetStatic<AndroidJavaObject>("Companion");
             using var currentService = UnityPlayerDreamCompanion.Call<AndroidJavaObject>("getCurrentService");
             if (currentService is not null)
