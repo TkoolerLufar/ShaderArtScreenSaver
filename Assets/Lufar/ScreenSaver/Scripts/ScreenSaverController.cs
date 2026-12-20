@@ -119,8 +119,10 @@ namespace Lufar.ScreenSaver
                 return;
             }
             QuitApplication();
+#if !UNITY_ANDROID && !UNITY_EDITOR
             this.isQuitting = true;
             this.enabled = false;
+#endif
         }
 
         /// <summary>
