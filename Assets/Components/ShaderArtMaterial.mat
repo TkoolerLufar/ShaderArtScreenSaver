@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: ShaderArtMaterial
-  m_Shader: {fileID: 4800000, guid: 8504f12bae40d7a4d95fc08f61586dba, type: 3}
+  m_Shader: {fileID: 4800000, guid: 7024575331ab21042af76dfdce78f193, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -32,17 +32,17 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints:
-    - _roseDenominator: 5
-    - _roseNumerator: 11
+    - _roseDenominator: 6
+    - _roseNumerator: 49
     m_Floats:
     - _aspectRatio: 0.5923149
-    - _lightPower: 0.04
+    - _lightPower: 0.01
     - _roseDenominator: 7
     - _roseNumerator: 5
     - _roseRadius: 0.8
-    - _timeOrigin: -13.603392
+    - _timeOrigin: 5.481497
     m_Colors:
-    - _col: {r: 0, g: 1, b: 1, a: 1}
+    - _col: {r: 0, g: 0, b: 0, a: 1}
     - _hiColor: {r: 1, g: 0, b: 0, a: 1}
     - _lowColor: {r: 0, g: 0, b: 1, a: 1}
     - _midColor: {r: 0, g: 1, b: 0, a: 1}
